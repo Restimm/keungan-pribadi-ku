@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>FinansialKu - Catatan Keuangan Pribadi</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
+  <!-- jsPDF & AutoTable for PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  
+  <!-- Application CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="blue">
+  <!-- Top App Bar (Header dengan Nama Profil & Tombol Pengaturan di Pojok Kanan Atas) -->
+  <header class="top-bar">
+    <div class="top-bar-content">
+      <div class="user-greeting" id="top-user-greeting" title="Ubah Nama">
+        <div class="avatar-icon">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <div class="greeting-texts">
+          <span class="greeting-sub">Halo,</span>
+          <div class="name-edit-wrap">
+            <h1 class="greeting-name" id="user-display-name">Saya</h1>
+            <i class="fa-solid fa-pen name-edit-icon"></i>
+          </div>
+        </div>
+      </div>
+      <div class="top-bar-actions">
+        <button type="button" class="icon-btn" id="btn-quick-theme" title="Tema">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button type="button" class="icon-btn" id="btn-top-settings" title="Pengaturan">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm btn-record-header" id="btn-quick-new-tx">
+          <i class="fa-solid fa-plus"></i> <span>Catat</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Views Container -->
+  <main class="app-main">
+    
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="spa-view active">
+      <!-- Saldo Utama Hero Banner -->
+      <div class="card hero-balance-card interactive-widget" id="widget-main-account" title="Buka Rekening">
+        <div class="hero-top">
+          <div class="hero-badge">
+            <i class="fa-solid fa-wallet"></i>
+            <span id="hero-account-name">Rekening Utama</span>
+          </div>
+          <span class="hero-action-hint">Rekening &rarr;</span>
+        </div>
+        <div class="hero-balance-label">Sisa Saldo Utama</div>
+        <div class="hero-balance-amount" id="home-main-balance">Rp 0</div>
+        <div class="hero-footer">
+          <span class="stat-caption">Total Saldo:</span>
+          <strong id="home-total-all-balance">Rp 0</strong>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="quick-action-grid">
+        <button type="button" class="quick-act-btn out" id="quick-add-expense">
+          <div class="quick-icon-wrap"><i class="fa-solid fa-minus"></i></div>
+          <span>Pengeluaran</span>
+        </button>
+        <button type="button" class="quick-act-btn in" id="quick-add-income">
+          <div class="quick-icon-wrap"><i class="fa-solid fa-plus"></i></div>
+          <span>Pemasukan</span>
+        </button>
+        <button type="button" class="quick-act-btn transfer" id="quick-add-transfer">
+          <div class="quick-icon-wrap"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+          <span>Transfer</span>
+        </button>
+        <button type="button" class="quick-act-btn rekap" id="quick-open-rekap">
+          <div class="quick-icon-wrap"><i class="fa-solid fa-chart-pie"></i></div>
+          <span>Rekap</span>
+        </button>
+      </div>
+
+      <!-- Ringkasan Keuangan Grid -->
+      <div class="summary-cards-grid">
+        <!-- Pengeluaran Hari Ini -->
+        <div class="card summary-card interactive-widget" id="widget-today-expense" title="Lihat Hari Ini">
+          <div class="summary-card-header">
+            <div class="summary-icon-box expense">
+              <i class="fa-solid fa-arrow-trend-down"></i>
+            </div>
+            <span class="summary-card-title">Keluar Hari Ini</span>
+          </div>
+          <div class="summary-card-value text-danger" id="home-today-expense">Rp 0</div>
+        </div>
+
+        <!-- Pemasukan Hari Ini -->
+        <div class="card summary-card interactive-widget" id="widget-today-income" title="Lihat Hari Ini">
+          <div class="summary-card-header">
+            <div class="summary-icon-box income">
+              <i class="fa-solid fa-arrow-trend-up"></i>
+            </div>
+            <span class="summary-card-title">Masuk Hari Ini</span>
+          </div>
+          <div class="summary-card-value text-success" id="home-today-income">Rp 0</div>
+        </div>
+
+        <!-- Pemasukan Bulan Ini -->
+        <div class="card summary-card interactive-widget" id="widget-month-income" title="Lihat Pemasukan">
+          <div class="summary-card-header">
+            <div class="summary-icon-box income">
+              <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <span class="summary-card-title">Masuk Bulan Ini</span>
+          </div>
+          <div class="summary-card-value text-success" id="home-month-income">Rp 0</div>
+        </div>
+
+        <!-- Pengeluaran Bulan Ini -->
+        <div class="card summary-card interactive-widget" id="widget-month-expense" title="Lihat Pengeluaran">
+          <div class="summary-card-header">
+            <div class="summary-icon-box expense">
+              <i class="fa-solid fa-calendar-xmark"></i>
+            </div>
+            <span class="summary-card-title">Keluar Bulan Ini</span>
+          </div>
+          <div class="summary-card-value text-danger" id="home-month-expense">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Transaksi Terakhir Card -->
+      <div class="card section-card">
+        <div class="section-card-header">
+          <div>
+            <h3 class="section-title">Transaksi Terakhir</h3>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-home-see-all-tx">
+            Semua &rarr;
+          </button>
+        </div>
+        <div class="transactions-container" id="home-recent-transactions-list">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TRANSAKSI ==================== -->
+    <section id="view-transaksi" class="spa-view">
+      <div class="page-top-actions">
+        <h2 class="page-title">Riwayat Transaksi</h2>
+        <div class="action-buttons-wrap">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-open-category-modal">
+            <i class="fa-solid fa-tags"></i> <span>Kategori</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-tx-page">
+            <i class="fa-solid fa-plus"></i> <span>Catat</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Card -->
+      <div class="card filter-card">
+        <!-- Search Bar -->
+        <div class="search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="filter-search" class="form-input" placeholder="Cari catatan atau kategori..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+
+        <!-- Filter Pill Types -->
+        <div class="filter-type-pills">
+          <button type="button" class="filter-pill active" data-type="all">Semua</button>
+          <button type="button" class="filter-pill" data-type="expense">Pengeluaran</button>
+          <button type="button" class="filter-pill" data-type="income">Pemasukan</button>
+          <button type="button" class="filter-pill" data-type="transfer">Transfer</button>
+        </div>
+
+        <!-- Dropdowns & Date Filters -->
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="filter-category" class="form-label">Kategori</label>
+            <select id="filter-category" class="form-input form-select">
+              <option value="all">Semua Kategori</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-account" class="form-label">Rekening</label>
+            <select id="filter-account" class="form-input form-select">
+              <option value="all">Semua Rekening</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-date-start" class="form-label">Dari Tanggal</label>
+            <input type="date" id="filter-date-start" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="filter-date-end" class="form-label">Sampai Tanggal</label>
+            <input type="date" id="filter-date-end" class="form-input">
+          </div>
+        </div>
+
+        <!-- Reset Filter Button -->
+        <div class="filter-actions-row">
+          <button type="button" class="btn btn-outline btn-xs" id="btn-reset-filters">
+            <i class="fa-solid fa-rotate-left"></i> Reset Filter
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Stats Summary Bar -->
+      <div class="tx-stats-bar">
+        <span class="tx-stats-count" id="tx-results-count">Menampilkan 0 transaksi</span>
+        <span class="tx-stats-sum" id="tx-results-sum">Total: Rp 0</span>
+      </div>
+
+      <!-- Full Transactions List -->
+      <div class="transactions-container" id="transactions-full-list">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: REKAP ==================== -->
+    <section id="view-rekap" class="spa-view">
+      <div class="page-top-actions">
+        <h2 class="page-title">Rekap & Laporan</h2>
+      </div>
+
+      <!-- Filter Bulan & Tahun Card -->
+      <div class="card rekap-filter-card">
+        <div class="rekap-filter-grid">
+          <div class="form-group">
+            <label for="rekap-select-month" class="form-label">Bulan</label>
+            <select id="rekap-select-month" class="form-input form-select">
+              <option value="0">Januari</option>
+              <option value="1">Februari</option>
+              <option value="2">Maret</option>
+              <option value="3">April</option>
+              <option value="4">Mei</option>
+              <option value="5">Juni</option>
+              <option value="6">Juli</option>
+              <option value="7">Agustus</option>
+              <option value="8">September</option>
+              <option value="9">Oktober</option>
+              <option value="10">November</option>
+              <option value="11">Desember</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rekap-select-year" class="form-label">Tahun</label>
+            <select id="rekap-select-year" class="form-input form-select">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Export Buttons Group: Hanya 1 Opsi yaitu Unduh PDF -->
+        <div class="export-actions-group">
+          <button type="button" class="btn btn-primary btn-full btn-export-pdf" id="btn-export-pdf">
+            <i class="fa-solid fa-file-pdf"></i> Unduh Laporan PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Period Summary Cards Grid -->
+      <div class="rekap-summary-grid">
+        <div class="rekap-card income">
+          <div class="rekap-card-icon"><i class="fa-solid fa-arrow-down"></i></div>
+          <div class="rekap-card-data">
+            <span class="rekap-label">Total Pemasukan</span>
+            <h4 class="rekap-value" id="rekap-total-income">Rp 0</h4>
+          </div>
+        </div>
+
+        <div class="rekap-card expense">
+          <div class="rekap-card-icon"><i class="fa-solid fa-arrow-up"></i></div>
+          <div class="rekap-card-data">
+            <span class="rekap-label">Total Pengeluaran</span>
+            <h4 class="rekap-value" id="rekap-total-expense">Rp 0</h4>
+          </div>
+        </div>
+
+        <div class="rekap-card net">
+          <div class="rekap-card-icon" id="rekap-net-icon"><i class="fa-solid fa-wallet"></i></div>
+          <div class="rekap-card-data">
+            <span class="rekap-label">Selisih Bersih</span>
+            <h4 class="rekap-value" id="rekap-net-balance">Rp 0</h4>
+          </div>
+        </div>
+
+        <div class="rekap-card meta">
+          <div class="rekap-card-icon"><i class="fa-solid fa-receipt"></i></div>
+          <div class="rekap-card-data">
+            <span class="rekap-label">Jumlah Transaksi</span>
+            <h4 class="rekap-value" id="rekap-total-tx-count">0</h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Chart.js Doughnut Charts Grid -->
+      <div class="rekap-charts-grid">
+        <!-- Chart 1: Pengeluaran per Kategori -->
+        <div class="card chart-card">
+          <h3 class="chart-title">Pengeluaran per Kategori</h3>
+          <div class="chart-container-wrap">
+            <canvas id="chart-category-expense"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Distribusi Rekening -->
+        <div class="card chart-card">
+          <h3 class="chart-title">Distribusi Saldo Rekening</h3>
+          <div class="chart-container-wrap">
+            <canvas id="chart-accounts-distribution"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ranking Pengeluaran per Kategori -->
+      <div class="card section-card">
+        <div class="section-card-header">
+          <h3 class="section-title">Peringkat Pengeluaran</h3>
+        </div>
+        <div class="category-breakdown-list" id="rekap-category-breakdown">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: REKENING ==================== -->
+    <section id="view-rekening" class="spa-view">
+      <div class="page-top-actions">
+        <h2 class="page-title">Rekening & Saldo</h2>
+        <div class="action-buttons-wrap">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-open-transfer-modal">
+            <i class="fa-solid fa-arrow-right-arrow-left"></i> <span>Transfer</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-account">
+            <i class="fa-solid fa-plus"></i> <span>Rekening</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Total Kekayaan Hero Card -->
+      <div class="card net-worth-card">
+        <div class="net-worth-label">Total Saldo Tergabung</div>
+        <div class="net-worth-amount" id="rekening-total-net-worth">Rp 0</div>
+        <div class="net-worth-stats">
+          <div class="nw-stat-item">
+            <span class="nw-stat-key">Rekening Aktif:</span>
+            <strong class="nw-stat-val" id="rekening-count-active">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Cards Grid -->
+      <div class="accounts-grid" id="accounts-cards-list">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: PENGATURAN ==================== -->
+    <section id="view-pengaturan" class="spa-view">
+      <div class="page-top-actions">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" class="icon-btn" id="btn-back-from-settings" title="Kembali ke Beranda">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <h2 class="page-title" style="margin:0;">Pengaturan</h2>
+        </div>
+      </div>
+
+      <!-- Profile Settings Card -->
+      <div class="card settings-card">
+        <div class="settings-card-header">
+          <i class="fa-solid fa-user"></i>
+          <div>
+            <h3 class="settings-title">Nama Profil</h3>
+          </div>
+        </div>
+        <div class="settings-form">
+          <div class="form-group" style="margin-bottom: 0;">
+            <div class="input-with-button">
+              <input type="text" id="setting-user-name" class="form-input" placeholder="Nama panggilan Anda..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+              <button type="button" class="btn btn-primary" id="btn-save-user-name">Simpan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme Switcher Card -->
+      <div class="card settings-card">
+        <div class="settings-card-header">
+          <i class="fa-solid fa-palette"></i>
+          <div>
+            <h3 class="settings-title">Tema Warna</h3>
+          </div>
+        </div>
+        <div class="theme-options-grid">
+          <button type="button" class="theme-option-btn active" data-theme-choice="blue">
+            <div class="theme-swatch blue"></div>
+            <span>Biru</span>
+          </button>
+          <button type="button" class="theme-option-btn" data-theme-choice="pink">
+            <div class="theme-swatch pink"></div>
+            <span>Pink</span>
+          </button>
+          <button type="button" class="theme-option-btn" data-theme-choice="purple">
+            <div class="theme-swatch purple"></div>
+            <span>Ungu</span>
+          </button>
+          <button type="button" class="theme-option-btn" data-theme-choice="green">
+            <div class="theme-swatch green"></div>
+            <span>Hijau</span>
+          </button>
+          <button type="button" class="theme-option-btn" data-theme-choice="dark">
+            <div class="theme-swatch dark"></div>
+            <span>Dark</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Currency Format Card -->
+      <div class="card settings-card">
+        <div class="settings-card-header">
+          <i class="fa-solid fa-money-bill-wave"></i>
+          <div>
+            <h3 class="settings-title">Format Nominal Rupiah</h3>
+          </div>
+        </div>
+        <div class="radio-settings-group">
+          <label class="radio-label-box">
+            <input type="radio" name="currency-format" value="with-space" id="fmt-with-space" checked>
+            <div class="radio-box-content">
+              <strong>Dengan Spasi (Rp 1.000)</strong>
+            </div>
+          </label>
+          <label class="radio-label-box">
+            <input type="radio" name="currency-format" value="no-space" id="fmt-no-space">
+            <div class="radio-box-content">
+              <strong>Tanpa Spasi (Rp1.000)</strong>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- App Info Card -->
+      <div class="card settings-card">
+        <div class="settings-card-header">
+          <i class="fa-solid fa-circle-info"></i>
+          <div>
+            <h3 class="settings-title">Informasi Sistem</h3>
+          </div>
+        </div>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-key">Versi Aplikasi</span>
+            <span class="info-val font-semibold">FinansialKu v1.5.0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Penyimpanan</span>
+            <span class="info-val">Lokal Browser</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Total Transaksi</span>
+            <span class="info-val font-semibold" id="setting-stat-tx">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Total Rekening</span>
+            <span class="info-val font-semibold" id="setting-stat-acc">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reset Data Card -->
+      <div class="card settings-card danger-zone">
+        <div class="settings-card-header">
+          <i class="fa-solid fa-triangle-exclamation text-danger"></i>
+          <div>
+            <h3 class="settings-title text-danger">Reset Semua Data</h3>
+          </div>
+        </div>
+        <button type="button" class="btn btn-danger" id="btn-trigger-reset-data">
+          <i class="fa-solid fa-trash-can"></i> Reset Data
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: FORM CATAT TRANSAKSI (HALAMAN PENUH) ==================== -->
+    <section id="view-form-transaksi" class="spa-view">
+      <div class="tx-view-header">
+        <button type="button" class="icon-btn" id="btn-back-from-tx-view" title="Kembali" aria-label="Kembali">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <h2 class="tx-view-title" id="tx-view-title">Catat Transaksi</h2>
+        <span class="tx-view-spacer" aria-hidden="true"></span>
+      </div>
+
+      <form id="form-transaction" class="card tx-form-card" autocomplete="off" novalidate>
+        <input type="hidden" id="tx-edit-id" value="">
+
+        <!-- Tab Pemilihan Tipe Catatan -->
+        <div class="tx-type-tabs">
+          <button type="button" class="tx-tab-btn active" data-tx-type="expense">
+            <i class="fa-solid fa-minus"></i> Pengeluaran
+          </button>
+          <button type="button" class="tx-tab-btn" data-tx-type="income">
+            <i class="fa-solid fa-plus"></i> Pemasukan
+          </button>
+          <button type="button" class="tx-tab-btn" data-tx-type="transfer">
+            <i class="fa-solid fa-arrow-right-arrow-left"></i> Transfer
+          </button>
+        </div>
+
+        <!-- Input Nominal -->
+        <div class="form-group">
+          <label for="tx-amount" class="form-label">Nominal (Rp) <span class="required-star">*</span></label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix">Rp</span>
+            <input type="text" id="tx-amount" class="form-input amount-field" placeholder="0" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money>
+          </div>
+        </div>
+
+        <!-- Input Tanggal -->
+        <div class="form-group">
+          <label for="tx-date" class="form-label">Tanggal <span class="required-star">*</span></label>
+          <input type="date" id="tx-date" class="form-input">
+        </div>
+
+        <!-- Mode Pengeluaran & Pemasukan: Kategori & Rekening -->
+        <div id="tx-normal-fields">
+          <div class="form-group">
+            <div class="label-with-action">
+              <label for="tx-category" class="form-label">Kategori <span class="required-star">*</span></label>
+              <button type="button" class="text-btn" id="btn-quick-manage-cat">+ Kelola</button>
+            </div>
+            <select id="tx-category" class="form-input form-select"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-account" class="form-label">Rekening <span class="required-star">*</span></label>
+            <select id="tx-account" class="form-input form-select"></select>
+            <span class="input-helper text-account-balance" id="tx-source-balance-hint">Saldo: Rp 0</span>
+          </div>
+        </div>
+
+        <!-- Mode Transfer -->
+        <div id="tx-transfer-fields" style="display: none;">
+          <div class="form-group">
+            <label for="tx-transfer-from" class="form-label">Dari Rekening Asal <span class="required-star">*</span></label>
+            <select id="tx-transfer-from" class="form-input form-select"></select>
+            <span class="input-helper text-account-balance" id="tx-from-balance-hint">Saldo: Rp 0</span>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-transfer-to" class="form-label">Ke Rekening Tujuan <span class="required-star">*</span></label>
+            <select id="tx-transfer-to" class="form-input form-select"></select>
+          </div>
+        </div>
+
+        <!-- Catatan Opsional -->
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="tx-desc" class="form-label">Catatan</label>
+          <input type="text" id="tx-desc" class="form-input" placeholder="Keterangan..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION BAR (5 ELEMEN SEIMBANG) ==================== -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-target="view-home">
+      <div class="nav-icon-wrap"><i class="fa-solid fa-house"></i></div>
+      <span class="nav-label">Home</span>
+    </button>
+    <button type="button" class="nav-item" data-target="view-transaksi">
+      <div class="nav-icon-wrap"><i class="fa-solid fa-receipt"></i></div>
+      <span class="nav-label">Transaksi</span>
+    </button>
+    <button type="button" class="nav-item nav-fab-btn" id="fab-add-tx" title="Catat Transaksi">
+      <div class="fab-circle">
+        <i class="fa-solid fa-plus"></i>
+      </div>
+    </button>
+    <button type="button" class="nav-item" data-target="view-rekap">
+      <div class="nav-icon-wrap"><i class="fa-solid fa-chart-pie"></i></div>
+      <span class="nav-label">Rekap</span>
+    </button>
+    <button type="button" class="nav-item" data-target="view-rekening">
+      <div class="nav-icon-wrap"><i class="fa-solid fa-wallet"></i></div>
+      <span class="nav-label">Rekening</span>
+    </button>
+  </nav>
+
+  <!-- Tombol Simpan form catat (hanya tampil di halaman form) -->
+  <div class="tx-view-sticky-footer" id="tx-sticky-footer">
+    <button type="button" class="btn btn-primary btn-full btn-submit-sticky" id="btn-submit-tx">Simpan</button>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 2: Ganti Nama Cepat -->
+  <div class="modal-overlay" id="modal-quick-name" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Ganti Nama Profil</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-quick-name">&times;</button>
+      </div>
+      <form id="form-quick-name" class="modal-body" novalidate>
+        <div class="form-group">
+          <label for="input-quick-name" class="form-label">Nama Panggilan</label>
+          <input type="text" id="input-quick-name" class="form-input" placeholder="Masukkan nama..." autocomplete="off">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-quick-name">Batal</button>
+          <button type="button" class="btn btn-primary" id="btn-submit-quick-name">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Kelola & Tambah Kategori -->
+  <div class="modal-overlay" id="modal-category-management" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Kelola Kategori</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-category-management">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-category" class="add-cat-inline-form" novalidate>
+          <h4 class="form-section-title">Kategori Baru</h4>
+          <div class="form-group">
+            <input type="text" id="cat-new-name" class="form-input" placeholder="Nama kategori..." autocomplete="off">
+          </div>
+          <div class="form-group">
+            <div class="cat-type-radio-group">
+              <label class="radio-label">
+                <input type="radio" name="cat-new-type" value="expense" checked>
+                <span>Pengeluaran</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="cat-new-type" value="income">
+                <span>Pemasukan</span>
+              </label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm btn-full" id="btn-save-category">
+            <i class="fa-solid fa-plus"></i> Tambahkan
+          </button>
+        </form>
+
+        <hr class="modal-divider">
+
+        <h4 class="form-section-title">Daftar Kategori</h4>
+        <div class="cat-tabs-wrap">
+          <button type="button" class="cat-list-tab active" data-cat-tab="expense">Pengeluaran</button>
+          <button type="button" class="cat-list-tab" data-cat-tab="income">Pemasukan</button>
+        </div>
+        <div class="category-items-list" id="category-items-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-category-management">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Tambah / Edit Rekening -->
+  <div class="modal-overlay" id="modal-account" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-account-title">Tambah Rekening</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-account">&times;</button>
+      </div>
+      <form id="form-account" class="modal-body" autocomplete="off" novalidate>
+        <input type="hidden" id="account-edit-id" value="">
+
+        <div class="form-group">
+          <label for="acc-name" class="form-label">Nama Rekening <span class="required-star">*</span></label>
+          <input type="text" id="acc-name" class="form-input" placeholder="Contoh: Dompet Tunai, BCA, GoPay" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="acc-type" class="form-label">Jenis Rekening <span class="required-star">*</span></label>
+          <select id="acc-type" class="form-input form-select">
+            <option value="Kas Tunai">Kas Tunai</option>
+            <option value="Bank">Bank</option>
+            <option value="E-Wallet">E-Wallet</option>
+            <option value="Tabungan">Tabungan</option>
+            <option value="Investasi">Investasi</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="group-initial-balance">
+          <label for="acc-initial-balance" class="form-label">Saldo Awal (Rp)</label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix">Rp</span>
+            <input type="text" id="acc-initial-balance" class="form-input amount-field" placeholder="0" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-account">Batal</button>
+          <button type="button" class="btn btn-primary" id="btn-submit-account">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Riwayat Transaksi per Rekening -->
+  <div class="modal-overlay" id="modal-account-history" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="account-history-title">Riwayat Rekening</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-account-history">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="account-history-banner">
+          <span class="history-label">Saldo Saat Ini:</span>
+          <h3 class="history-balance" id="account-history-balance">Rp 0</h3>
+        </div>
+        <div class="transactions-container" id="account-history-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-account-history">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Konfirmasi Universal -->
+  <div class="modal-overlay" id="modal-confirm" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header danger-header">
+        <h3 class="modal-title" id="confirm-title">Konfirmasi</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-confirm">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-body-wrap">
+          <div class="confirm-icon-box" id="confirm-icon">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <p class="confirm-message" id="confirm-message">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-confirm-cancel" data-close-modal="modal-confirm">Batal</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-proceed">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
