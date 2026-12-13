@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.keungan_pribadi_ku.twa",
+        "sha256_cert_fingerprints": ["1E:1E:06:A9:0F:64:BD:B3:54:83:F7:A9:38:A5:7A:BE:B5:F7:FF:61:85:3A:7C:6D:30:43:A0:CA:45:2B:68:F7"]
+      }
+    }]
